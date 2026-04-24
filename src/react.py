@@ -78,15 +78,17 @@ class ReactNodes:
 
     def action_node(self, state: AgentState) -> AgentState:
         action_decision = self.llm_adapter.decide_action(state)
+        needs_tool = action_decision["needs_tool"]
         action_record: Dict[str, Any] = {
-            "needs_tool": action_decision["needs_tool"],
+            "needs_tool": needs_tool,
         }
 
-        if action_decision["needs_tool"]:
+        if needs_tool:
             action_record["tool_name"] = action_decision["tool_name"]
             action_record["tool_input"] = action_decision["tool_input"]
             new_state = {
                 **state,
+                "needs_next_tool": True,
                 "action_name": action_decision["tool_name"],
                 "action_input": action_decision["tool_input"],
             }
@@ -94,6 +96,7 @@ class ReactNodes:
             action_record["direct_answer"] = action_decision.get("direct_answer", "")
             new_state = {
                 **state,
+                "needs_next_tool": False,
                 "observation": action_decision.get("direct_answer", ""),
             }
 
@@ -112,6 +115,7 @@ class ReactNodes:
             result = self.tool_registry.execute(tool_name, **tool_input)
             observation = result.content if result.success else f"[Error] {result.error}"
             action_record: Dict[str, Any] = {
+                "needs_tool": True,
                 "tool_name": tool_name,
                 "tool_input": tool_input,
             }
@@ -124,10 +128,8 @@ class ReactNodes:
 
 
 def should_continue(state: AgentState) -> str:
-    thought = state.get("thought", "")
-    action_decision = state.get("action_name")
-
-    if action_decision is not None and action_decision:
+    needs_next_tool = state.get("needs_next_tool")
+    if needs_next_tool is True:
         return "use_tool"
     return "finish"
 

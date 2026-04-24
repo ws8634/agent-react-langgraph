@@ -232,13 +232,15 @@ result = compiled.invoke(initial_state)
 
 ## 注意事项
 
-1. **条件边路由**: `add_conditional_edges` 的 `targets` 字典的键必须与 `condition` 函数的返回值完全匹配
+1. **边匹配规则**: 自同一节点出发若存在多条可匹配边，当前实现为按边列表顺序取第一条命中的。`StateGraph` 按 `add_edge` / `add_conditional_edges` 的调用顺序维护 `edges` 列表，`_get_next_node` 遍历时返回第一个匹配的边的目标节点。
 
-2. **工具参数**: 工具调用的参数会以关键字参数传递，确保工具函数的参数名与 `tool_input` 字典的键一致
+2. **条件边路由**: `add_conditional_edges` 的 `targets` 字典的键必须与 `condition` 函数的返回值完全匹配
 
-3. **错误处理**: 工具执行时的异常会被捕获并转换为 `ToolExecutionError`，不会静默吞错
+3. **工具参数**: 工具调用的参数会以关键字参数传递，确保工具函数的参数名与 `tool_input` 字典的键一致
 
-4. **最大步数**: `invoke()` 方法默认最大步数为 50，防止无限循环
+4. **错误处理**: 工具执行时的异常会被捕获并转换为 `ToolExecutionError`，不会静默吞错
+
+5. **最大步数**: `invoke()` 方法默认最大步数为 50，防止无限循环
 
 ## License
 

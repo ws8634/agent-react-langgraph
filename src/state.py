@@ -20,6 +20,7 @@ class AgentState(TypedDict, total=False):
     user_query: Required[str]
     current_node: Required[str]
     thought: Optional[str]
+    needs_next_tool: Optional[bool]
     action_name: Optional[str]
     action_input: Optional[Dict[str, Any]]
     observation: Optional[str]
@@ -33,6 +34,7 @@ def create_initial_state(user_query: str) -> AgentState:
         user_query=user_query,
         current_node="__start__",
         thought=None,
+        needs_next_tool=None,
         action_name=None,
         action_input=None,
         observation=None,
